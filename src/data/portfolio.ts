@@ -271,6 +271,7 @@ export const footerNav = [
   { label: "About", href: "/#about" },
   { label: "Experience", href: "/#experience" },
   { label: "Blog", href: "/blog" },
+  { label: "Guides", href: "/guides" },
   { label: "Contact", href: "/contact" },
 ];
 

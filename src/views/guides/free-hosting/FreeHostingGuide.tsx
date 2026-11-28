@@ -11,6 +11,8 @@ export default function FreeHostingGuide() {
         <nav className="fh-crumb" aria-label="Breadcrumb">
           <a href="/">Home</a>
           <span aria-hidden="true"> › </span>
+          <a href="/guides">Guides</a>
+          <span aria-hidden="true"> › </span>
           <span aria-current="page">Libreng Website Hosting Guide</span>
         </nav>
         <GuideProgress />

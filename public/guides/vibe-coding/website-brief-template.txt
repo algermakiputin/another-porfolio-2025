@@ -1,0 +1,20 @@
+Website Brief Template — fill in the blanks, then paste into your AI builder.
+
+A [LENGTH: one-page / 3-page / 5-page] [TYPE: portfolio / landing page /
+menu / event page / business page] for [NAME], a [ROLE] in [CITY].
+
+Sections: [SECTION 1], [SECTION 2], [SECTION 3], [SECTION 4], and
+[SECTION 5, e.g. a contact button that opens an email draft].
+
+Style: [LOOK: clean and modern / bold and colorful / minimal], [COLOR
+SCHEME, e.g. dark background with orange accents], [e.g. large readable
+text]. Tone: [friendly and professional / playful / formal].
+
+--- Filled example (Maya's portfolio) ---
+
+A one-page portfolio website for Maya, a freelance graphic designer in
+Davao City. Sections: short intro with photo, 3 project highlights with
+images, services with starting prices, testimonials, and a contact
+button that opens an email draft. Style: clean, modern, dark background
+with orange accents, large readable text. Tone: friendly and
+professional.

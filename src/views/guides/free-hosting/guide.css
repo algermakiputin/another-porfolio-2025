@@ -1,5 +1,6 @@
-/* Free Hosting Guide — mobile-first instructional styles.
-   Scoped under .fh- to avoid collisions with site CSS. */
+/* Shared guides design system — mobile-first instructional styles.
+   Used by every guide under src/views/guides/*. Scoped under .fh- to
+   avoid collisions with site CSS. */
 
 .fh {
   --fh-blue: #2457e6;
