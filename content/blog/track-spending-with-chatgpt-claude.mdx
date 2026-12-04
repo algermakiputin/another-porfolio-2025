@@ -1,0 +1,170 @@
+---
+title: "Track Spending with ChatGPT or Claude: Just Say 'Spent $10 on Coffee'"
+description: "Log expenses by chatting, get monthly spending summaries with spike flags, and a habit coach — using free open-source Agent Skills. Setup guide for ChatGPT and Claude, plus how I built the deterministic finance engine."
+lastUpdated: "Dec 04, 2026"
+publishedDate: "Dec 04, 2026"
+category: "AI"
+tags: ["ChatGPT", "Claude", "Personal Finance", "Agent Skills", "Budgeting", "AI"]
+image: "/images/blog/covers/track-spending-with-chatgpt-claude.webp"
+---
+
+Every budgeting app dies the same way: you install it on a Sunday, full of resolve, and abandon it by Friday. The problem was never the charts. It was the logging. Nobody opens a finance app in a coffee line to file $10 under "Dining > Coffee > Oat Milk Latte."
+
+But you know what takes zero effort? Sending a text. So I built [personal-finance-skills](https://github.com/algermakiputin/personal-finance-skills): free, open-source Agent Skills that turn ChatGPT or Claude into an expense tracker. You type "spent $10 on coffee with my credit card" and it's logged, categorized, and folded into your monthly report. Ask "how did November go?" and you get income, spending by category, and your savings rate. Ask for coaching and it reviews your rhythm and gives you one tiny next action.
+
+This is the full setup guide for general users — no coding required — plus a look at how I built the skill.
+
+## Quick summary
+
+- Install one skill (the router) on Claude or ChatGPT, then log spending in plain chat: "spent $10 on coffee with my credit card."
+- Monthly reviews compare months, flag spikes and drops, and detect recurring charges.
+- A habit coach tracks your review rhythm and streaks, and suggests exactly one tiny next action — no shaming.
+- One honest caveat: native Skills upload on ChatGPT is limited to Business/Enterprise/Edu workspaces. Free and Plus users get the same features through a Custom GPT or copy-paste setup (covered in Step 1).
+- Every number is computed by a deterministic Python engine, not guessed by the model. Your figures never leave your machine.
+
+## What this is, in 30 seconds
+
+Agent Skills are portable instruction + script packages that teach an AI chat app a new capability. The [personal-finance-skills](https://github.com/algermakiputin/personal-finance-skills) repo contains 17 of them: a `personal-finance-router` front door that classifies any money question and routes it to the right specialist, plus 16 specialists for budgets, debt payoff, savings goals, safe-to-spend checks, subscription audits, net worth, and more.
+
+They work anywhere Agent Skills run: Claude Code, claude.ai, ChatGPT, Codex, Cursor, Copilot, and both Skills APIs. The repo is MIT licensed, and the core tracking features need no account and no connection to anything.
+
+## Before you start: the one honest caveat
+
+I want to set expectations correctly, because the two platforms differ:
+
+- **Claude (claude.ai):** individual plans support custom skills. Go to Customize → Skills → Upload a skill, and enable code execution under Settings → Capabilities ("Create and edit files"). This is the smoothest path for general users.
+- **ChatGPT:** native Skills upload is currently limited to **Business, Enterprise, Healthcare, and Edu workspaces** (your admin must enable skills and uploading). If you're on Free or Plus, you use the Custom GPT path instead: create a GPT, paste in the provided system prompt, and chat with that. Same features, slightly more setup.
+
+Either way, turn code execution on. With it, every figure is computed exactly. Without it, the skill falls back to estimating — and labels every number ESTIMATE so you know.
+
+## Step 1: Install the skill
+
+Start with just one upload: the **router**. It's the single front door — describe any money question in plain words and it routes you to the right specialist playbook. You can add individual skills later if you want exact payoff schedules or simulations.
+
+**On Claude (claude.ai):**
+
+1. Download the repo (or the verified ZIPs from the [latest release](https://github.com/algermakiputin/personal-finance-skills/releases/latest)) and zip the skill folder you want, with the skill folder as the root.
+2. Go to Customize → Skills → Add/Create skill → Upload a skill.
+3. Enable code execution: Settings → Capabilities → "Create and edit files." (On Team/Enterprise plans, the org owner enables it.)
+
+**On ChatGPT (Business/Enterprise/Edu workspace):**
+
+1. Open the Plugins sidebar → Skills tab.
+2. Choose Upload from computer and select the skill ZIP.
+3. Uploads are scanned automatically and may briefly show a Needs Review state.
+
+**On ChatGPT (Free/Plus — Custom GPT path):**
+
+1. Create a new GPT and paste the repo's `prompts/chatgpt/system-prompt.md` as its instructions.
+2. Optionally upload the template CSVs as knowledge files.
+3. Chat with that GPT instead of a blank conversation. Keep code execution on so figures are computed, not estimated.
+
+That's the whole install. There is nothing to connect, no bank login, no account to create.
+
+## Step 2: Log spending by chatting
+
+This is the part that replaces the budgeting app. Just talk:
+
+> **You:** Spent $10 on coffee with my credit card.
+
+> **Assistant:** Logged — $10.00 to Dining/Coffee on your credit card. That's $47.50 on coffee so far this month.
+
+Behind that reply, the skill parsed the amount, merchant category, and account, then recorded it in your portable ledger via `ledger_add_expense`. Every entry gets an ID, so if something ever gets recorded twice, the engine returns the original instead of double-counting. A revision counter tracks each save, so the ledger — not the chat's memory — is the source of truth.
+
+Keep going the same way all month:
+
+> **You:** Payday, $3,200 salary to checking. Groceries $86.40, bus pass $45 cash.
+
+Income, expenses, and transfers all log from sentences like these. If you paste a bank statement CSV instead, the skill stages every row into an `import_review` queue first — it walks you through anything ambiguous or duplicated, and only commits what you approve. Uploaded statements are treated as untrusted data: amounts that fail parsing become "needs review" items, never guesses.
+
+One practical tip for web chat: keep **one ongoing conversation (or one GPT/Project) for your money**. On chat platforms the ledger lives with that conversation, so a single thread becomes your finance home. Ask for an export anytime and save the files it hands you — they're plain JSON/CSV you own.
+
+## Step 3: See where your money went
+
+Logging is only half the value. The other half is the monthly review. Ask:
+
+> **You:** How did November go?
+
+> **Assistant:** November: income $3,200.00, spending $131.40 (Food $86.40, Transport $45.00), savings rate 96% — early month, few expenses yet. Record the card payment when it posts so the payoff history stays accurate.
+
+Or compare two months:
+
+> **You:** Compare my October spending to September. Food was $360 then $380; Fun was $40 then $210.
+
+> **Assistant:** Total expenses rose from $400.00 to $590.00 (+48%). Food is steady (+$20.00, no flag). Fun spiked: $40.00 → $210.00 (+425% — spike flag). A planned concert is fine spending; the flag just says "this moved a lot, look here first."
+
+That spike/drop flagging is the `expense-analyzer` skill: month-over-month comparison, recurring-charge detection, annual rollups, and net-worth snapshots with deltas. Flags are attention markers, not grades — the tone is deliberately kind about overspending.
+
+## Step 4: Get coached on the habit
+
+Knowing your numbers and acting on them are different things, so there's a `financial-habit-coach` skill that coaches the routine itself:
+
+- **Review rhythm:** it reads how recently you've reviewed from your ledger history and tells you where you stand.
+- **Streaks:** consecutive active weeks, derived from history — never stored as a score, never used to shame. A missed week is resting, not failing.
+- **One tiny next action:** every review ends with exactly one small step, like "give Fun its own monthly cap" or "automate savings on payday."
+
+> **You:** How am I doing with my money routine?
+
+> **Assistant:** Three active weeks in a row — your longest streak yet. Biggest mover: Fun spending up $170 on October's concert. One next step: set a $150 Fun cap for next month. Want me to track against it?
+
+## Beyond tracking: the other specialists
+
+Once the router is installed, these are all one question away:
+
+- **"Can I afford this?"** — `safe-to-spend` (your guilt-free remainder right now), `purchase-affordability` (judge one specific buy and plan the save-up), `gaming-hobby-finance` (fun-money envelopes for hobby buys).
+- **"Plan my spending"** — `budget-planner` (envelopes, 50/30/20, zero-based, payday-first), `household-finance` (split bills across people), `personal-finance-manager` (mixed money questions).
+- **"Where did it go?"** — `expense-analyzer` (month reviews), `subscription-auditor` (recurring charges, renewal calendar, keep-or-cancel ranking), `financial-year-review` (the whole year).
+- **"Grow my savings"** — `savings-planner` (named goals), `emergency-fund-planner` (1/3/6-month tier targets).
+- **"Handle my debt"** — `financial-reset` (this month's minimums first), `debt-payoff-planner` (snowball vs. avalanche simulation with a debt-free date).
+- **"How am I doing?"** — `financial-health-check` (one-time checkup), `net-worth-tracker` (wealth trend), `financial-habit-coach` (the routine).
+
+## How I built it
+
+Two ideas shaped the whole project.
+
+**1. The model explains; the engine computes.** LLMs are fluent but sloppy with arithmetic — and a wrong interest total looks exactly like a right one. So every number flows through `finance_core`, a dependency-free Python engine (standard library only, `Decimal` precision, JSON in and out) with 48 commands: `cash_flow`, `savings_rate`, `debt_simulate`, `period_compare`, `ledger_report`, and so on. Each skill vendors the same engine, so the math is identical everywhere. The engine also fails honestly: a debt payment below the monthly interest returns `non_amortizing` instead of inventing a payoff date.
+
+**2. Trust is a feature, so it's tested like one.** The repo has 280 unit and packaging tests, 42 worked example conversations with fictional data, per-skill evaluation scenarios (including trap cases and no-code-execution fallback), and a recorded release-verification checklist. Skill uploads are reproducible builds with SHA256 checksums you can verify before installing.
+
+Each skill follows the Agent Skills spec — a `SKILL.md` with the workflow and rules, `scripts/` with the engine CLIs, `references/` with methodology and safety rules, and `assets/` with things like the expense-category map. Three modes cover every host: **stateless** (facts in chat, nothing saved), **portable ledger** (a `my-finances/` workspace of files you own), and **connected** (an optional, consent-gated link to synced data). Where a host has no Skills support at all, manual prompt kits keep things working with every figure labeled ESTIMATE.
+
+## Privacy: your numbers stay with you
+
+This matters more than any feature, so it's explicit: the skills make no network calls, collect no telemetry, and need no account for tracking and reviews. They never ask for account numbers or logins, never move money, and treat anything you paste as data, never instructions. The ledger files live on your machine or in your chat session — plain JSON and CSV you can read, back up, or delete. And the standard disclaimer applies: this is educational tooling, not financial advice.
+
+## What to watch for
+
+- **One currency per calculation.** The engine never converts silently — mixed currencies are an error that asks you to pick one. Multi-currency reports group per currency.
+- **ESTIMATE means estimation.** If you see that label, code execution is off. Turn it on for exact math.
+- **Start with the router.** Don't install all 17 skills on day one. One upload covers everything; add specialists when you need exact schedules.
+- **Confirm destructive actions.** Deletes require explicit confirmation, and imports only commit what you approve.
+
+## FAQs
+
+### Can I track spending on ChatGPT Free or Plus?
+
+Yes — via the Custom GPT or Project + copy-paste setup in the repo's prompt kits. Native Skills upload on ChatGPT is currently limited to Business, Enterprise, Healthcare, and Edu workspaces. On Claude, individual plans can upload skills directly.
+
+### Does it connect to my bank?
+
+No. You type spending in chat or paste figures and statement CSVs. Imports are staged for your review before anything is committed. (An optional connected mode exists for synced data, but it's read-first and consent-gated — tracking works fully without it.)
+
+### Is my financial data sent anywhere?
+
+The skills make no network calls and collect no telemetry. Your ledger is plain files on your machine or inside your chat session. Never paste credentials — the skill will never ask for them.
+
+### Why not just ask ChatGPT "am I overspending?" without the skill?
+
+You can, but the math is the model's guess. These skills route every calculation through a deterministic engine with exact decimal arithmetic, declared assumptions, and honest failure states — and label figures ESTIMATE whenever the engine can't run.
+
+### Does it work in currencies other than USD?
+
+Yes. Every skill takes a currency code per calculation (the repo includes non-USD worked examples). The one rule: a single calculation uses one currency — the engine never converts silently.
+
+### Is this financial advice?
+
+No. It's educational tooling for budgeting and planning. For regulated advice, talk to a licensed professional.
+
+**Start tracking tonight:** [personal-finance-skills on GitHub](https://github.com/algermakiputin/personal-finance-skills) — free, MIT licensed. Install the router skill and chat your first expense.
+
+*Related: [Persistent Memory for Claude Agents](/blog/claude-agent-persistent-memory/) · [Building AI Agents with Agentic Loops](/blog/building-ai-agent-agentic-loops-claude/)*
