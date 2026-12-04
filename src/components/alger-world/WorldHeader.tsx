@@ -9,6 +9,7 @@ const navItems = [
   { homeHref: "#about", routeHref: "/#about", label: "ABOUT", section: "about" },
   { homeHref: "#field-notes", routeHref: "/blog", label: "BLOG", section: "field-notes" },
   { homeHref: "/guides", routeHref: "/guides", label: "GUIDES", section: "guides" },
+  { homeHref: "/playbooks", routeHref: "/playbooks", label: "PLAYBOOKS", section: "playbooks" },
 ];
 
 export default function WorldHeader() {
@@ -59,6 +60,7 @@ export default function WorldHeader() {
     }
     if (item.routeHref === "/blog") return pathname.startsWith("/blog");
     if (item.routeHref === "/guides") return pathname.startsWith("/guides");
+    if (item.routeHref === "/playbooks") return pathname.startsWith("/playbooks");
     return false;
   };
 

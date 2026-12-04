@@ -1,0 +1,28 @@
+# ── Local Worker secrets (wrangler dev) ─────────────────────
+# Copy to server/.dev.vars (never commit it). Production secrets are set
+# with `wrangler secret put <NAME>`. Non-secret config lives in
+# server/wrangler.toml [vars]. Full docs: docs/checkout-backend.md
+#
+# SECURITY: every value here is server-side only. The ONLY thing the
+# browser ever learns is the Worker's public base URL (set client-side
+# as CHECKOUT_API_BASE in src/lib/checkout/config.ts).
+
+# PayMongo Payment Links (dashboard > Developers > API keys / Webhooks).
+# Use sk_test_* + test webhook secret while CHECKOUT_TEST_MODE=true.
+# Subscribe the webhook to the `link.payment.paid` event.
+PAYMONGO_SECRET_KEY=
+PAYMONGO_WEBHOOK_SECRET=
+
+# Xendit (dashboard > Settings > Developers > API keys / callbacks).
+XENDIT_SECRET_KEY=
+XENDIT_CALLBACK_TOKEN=
+
+# ── Worker secrets (generate with: openssl rand -hex 32) ──────
+# Signs expiring download links. Rotate = old links stop working.
+SIGNING_SECRET=change-me-to-64-hex-chars
+# Bearer token for /v1/admin/* endpoints. Never share or ship to clients.
+ADMIN_TOKEN=change-me-to-another-64-hex-chars
+
+# ── Email (confirmations + recovery) ──────────────────────────
+BREVO_API_KEY=
+RESEND_API_KEY=

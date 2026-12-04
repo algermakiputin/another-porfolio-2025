@@ -29,3 +29,6 @@ yarn-error.log*
 # Ebook build output (paid PDFs, previews, store images)
 ebook/*/build/
 ebook
+
+# Generated image sources (covers ship from public/images/)
+generated_images/

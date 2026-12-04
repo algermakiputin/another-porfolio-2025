@@ -1,0 +1,32 @@
+# ── Playbook checkout Worker ────────────────────────────────
+# Deploy: wrangler d1 create playbook-checkout  → paste database_id below
+#         wrangler d1 execute playbook-checkout --file=schema.sql
+#         wrangler r2 bucket create playbook-files
+#         wrangler secret put SIGNING_SECRET (etc — see README)
+#         npm run deploy
+# Local dev: cp .dev.vars.example .dev.vars (secrets) + npm run dev
+
+name = "playbook-checkout"
+main = "src/worker.js"
+compatibility_date = "2025-01-01"
+
+# Non-secret config (public-by-design values only — never secrets here).
+[vars]
+CHECKOUT_PROVIDER = "paymongo"
+CHECKOUT_TEST_MODE = "true"
+SITE_BASE_URL = "https://algermakiputin.com"
+EMAIL_DRIVER = "console"
+EMAIL_FROM = "orders@algermakiputin.com"
+DOWNLOAD_LINK_TTL_HOURS = "72"
+DOWNLOAD_MAX_USES = "10"
+RATE_LIMIT_SESSION_PER_HOUR = "10"
+RATE_LIMIT_RECOVER_PER_HOUR = "5"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "playbook-checkout"
+database_id = "REPLACE_WITH_D1_DATABASE_ID"
+
+[[r2_buckets]]
+binding = "FILES"
+bucket_name = "playbook-files"

@@ -2,6 +2,7 @@ import { readFileSync } from "fs";
 import { join } from "path";
 import type { MetadataRoute } from "next";
 import { getBlogs } from "../lib/blog";
+import { getPlaybooks } from "../lib/playbooks";
 
 export const dynamic = "force-static";
 
@@ -115,6 +116,18 @@ export default function sitemap(): MetadataRoute.Sitemap {
       changeFrequency: "monthly",
       priority: 0.9,
     },
+    {
+      url: `${BASE_URL}/playbooks/`,
+      lastModified: new Date(),
+      changeFrequency: "weekly",
+      priority: 0.8,
+    },
+    {
+      url: `${BASE_URL}/privacy/`,
+      lastModified: new Date(),
+      changeFrequency: "yearly",
+      priority: 0.3,
+    },
   ];
 
   const projectRoutes: MetadataRoute.Sitemap = projects.map((p) => ({
@@ -133,5 +146,14 @@ export default function sitemap(): MetadataRoute.Sitemap {
       priority: 0.7,
     }));
 
-  return [...staticRoutes, ...projectRoutes, ...blogRoutes];
+  const playbookRoutes: MetadataRoute.Sitemap = getPlaybooks()
+    .filter((p) => p.seo?.noIndex !== true && p.availability !== "draft")
+    .map((p) => ({
+      url: `${BASE_URL}/playbooks/${p.slug}/`,
+      lastModified: new Date(),
+      changeFrequency: "monthly" as const,
+      priority: 0.8,
+    }));
+
+  return [...staticRoutes, ...projectRoutes, ...blogRoutes, ...playbookRoutes];
 }
