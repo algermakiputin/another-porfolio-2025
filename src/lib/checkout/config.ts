@@ -8,7 +8,7 @@
  * "coming soon" notice while unconfigured (never a fake checkout).
  */
 
-export const CHECKOUT_API_BASE: string = "";
+export const CHECKOUT_API_BASE: string = "https://pay.algermakiputin.com";
 
 export function isCheckoutConfigured(): boolean {
   return CHECKOUT_API_BASE !== "";

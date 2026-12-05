@@ -394,14 +394,14 @@ test('paymongo webhook: bad signature rejected, good marks paid once', async () 
   const bad = await call(app, {
     method: 'POST',
     url: '/v1/webhooks/paymongo',
-    headers: { 'Content-Type': 'application/json', 'Paymongo-Signature': `t=${ts},test=deadbeef,live=deadbeef` },
+    headers: { 'Content-Type': 'application/json', 'Paymongo-Signature': `t=${ts},te=deadbeef,li=deadbeef` },
     body: raw,
   });
   assert.equal(bad.status, 401);
 
   const goodHeaders = {
     'Content-Type': 'application/json',
-    'Paymongo-Signature': `t=${ts},test=${goodSig},live=${goodSig}`,
+    'Paymongo-Signature': `t=${ts},te=${goodSig},li=${goodSig}`,
   };
   const first = await call(app, { method: 'POST', url: '/v1/webhooks/paymongo', headers: goodHeaders, body: raw });
   assert.equal(first.status, 200);
@@ -430,7 +430,7 @@ test('paymongo webhook: link id matches providerRef; amount mismatch stays pendi
     return call(app, {
       method: 'POST',
       url: '/v1/webhooks/paymongo',
-      headers: { 'Content-Type': 'application/json', 'Paymongo-Signature': `t=${ts},test=${sig},live=${sig}` },
+      headers: { 'Content-Type': 'application/json', 'Paymongo-Signature': `t=${ts},te=${sig},li=${sig}` },
       body: raw,
     });
   };

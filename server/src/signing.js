@@ -53,7 +53,8 @@ async function verifyDownload({ secret, orderId, fileKey, expiresAt, sig, nowMs 
 }
 
 // ── PayMongo webhooks ───────────────────────────────────────
-// Header: Paymongo-Signature: t=<ts>,test=<sig>,live=<sig>
+// Header: Paymongo-Signature: t=<ts>,te=<test-sig>,li=<live-sig>
+// (short attribute names per PayMongo docs — NOT test=/live=).
 // Signature input: "<timestamp>.<raw-body>", key = webhook secret for the
 // matching mode. We verify against the live secret in production and the
 // test secret in test mode; either way a mismatch fails closed.
@@ -67,7 +68,7 @@ async function verifyPaymongoSignature({ rawBody, header, liveSecret, testSecret
       .map(([k, v]) => [k.trim(), v.trim()])
   );
   const ts = parts.t;
-  const sig = testMode ? parts.test : parts.live;
+  const sig = testMode ? parts.te : parts.li;
   const secret = testMode ? testSecret || liveSecret : liveSecret;
   if (!ts || !sig || !secret) return false;
   const expected = await hmacHex(secret, `${ts}.${rawBody}`);

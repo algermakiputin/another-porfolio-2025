@@ -15,7 +15,7 @@ compatibility_date = "2025-01-01"
 CHECKOUT_PROVIDER = "paymongo"
 CHECKOUT_TEST_MODE = "true"
 SITE_BASE_URL = "https://algermakiputin.com"
-EMAIL_DRIVER = "console"
+EMAIL_DRIVER = "brevo"
 EMAIL_FROM = "orders@algermakiputin.com"
 DOWNLOAD_LINK_TTL_HOURS = "72"
 DOWNLOAD_MAX_USES = "10"
@@ -25,7 +25,7 @@ RATE_LIMIT_RECOVER_PER_HOUR = "5"
 [[d1_databases]]
 binding = "DB"
 database_name = "playbook-checkout"
-database_id = "REPLACE_WITH_D1_DATABASE_ID"
+database_id = "b4b167f2-bd4c-4b5b-9a0b-d67e6f18c802"
 
 [[r2_buckets]]
 binding = "FILES"

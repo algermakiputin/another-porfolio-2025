@@ -38,7 +38,9 @@ async function readJsonSafe(res) {
 }
 
 function basicAuth(secretKey) {
-  return `Basic ${Buffer.from(`${secretKey}:`).toString('base64')}`;
+  // btoa (not Node's Buffer) — the Workers runtime has no Buffer.
+  // Secret keys are ASCII, so btoa is safe here.
+  return `Basic ${btoa(`${secretKey}:`)}`;
 }
 
 // ── PayMongo (Payment Links API) ──────────────────────────────
